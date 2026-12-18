@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NetVisual — Learn Computer Networks with Simple Visuals</title>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            925: '#0b1120',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Blinking LED lights on hardware SVGs */
+        @keyframes led-blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.25; }
+        }
+        .led-fast { animation: led-blink 0.9s infinite ease-in-out; }
+        .led-mid  { animation: led-blink 1.4s infinite ease-in-out 0.3s; }
+        .led-slow { animation: led-blink 2.1s infinite ease-in-out 0.6s; }
+
+        /* Moving dashed line for cables & fiber light */
+        @keyframes dash-flow {
+            to { stroke-dashoffset: -32; }
+        }
+        .flow-line {
+            stroke-dasharray: 8 8;
+            animation: dash-flow 1.2s linear infinite;
+        }
+        .flow-fast {
+            stroke-dasharray: 10 6;
+            animation: dash-flow 0.65s linear infinite;
+        }
+
+        /* Glow for moving data packets */
+        .packet-glow {
+            filter: drop-shadow(0 0 6px rgba(59, 130, 246, 0.9));
+        }
+
+        /* Card hover elevation */
+        .hover-lift {
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+        .hover-lift:hover {
+            transform: translateY(-4px);
+        }
+
+        /* Subtle dot grid background */
+        .bg-dot-grid {
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 22px 22px;
+        }
+        .dark .bg-dot-grid {
+            background-image: radial-gradient(#334155 1px, transparent 1px);
+        }
+
+        /* Smooth modal animation */
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.95) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-pop {
+            animation: modalPop 0.2s ease-out forwards;
+        }
+
+        /* Wireless wave pulse */
+        @keyframes wave-pulse {
+            0%, 100% { opacity: 0.25; }
+            50% { opacity: 1; }
+        }
+        .wave-1 { animation: wave-pulse 1.5s infinite 0s; }
+        .wave-2 { animation: wave-pulse 1.5s infinite 0.3s; }
+        .wave-3 { animation: wave-pulse 1.5s infinite 0.6s; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-925 dark:text-slate-100 antialiased transition-colors duration-300">
+
+    <!-- ==================== STICKY NAVIGATION BAR ==================== -->
+    <header class="sticky top-0 z-40 w-full border-b border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Brand -->
+            <a href="#" class="flex items-center gap-2.5 shrink-0 group">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-sm shadow-blue-500/25 group-hover:scale-105 transition-transform">
+                    <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="5" r="2.5"></circle>
+                        <circle cx="5" cy="19" r="2.5"></circle>
+                        <circle cx="19" cy="19" r="2.5"></circle>
+                        <path d="M12 7.5v4.5M12 12l-5.5 5M12 12l5.5 5"></path>
+                    </svg>
+                </div>
+                <span class="text-xl font-extrabold tracking-tight">Net<span class="text-blue-600 dark:text-blue-400">Visual</span></span>
+            </a>
+
+            <!-- Desktop Navigation -->
+            <nav class="hidden lg:flex items-center gap-1 text-sm font-medium">
+                <a href="#devices" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Devices</a>
+                <a href="#simulator" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Simulator</a>
+                <a href="#journey" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Web Journey</a>
+                <a href="#topologies" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Layouts</a>
+                <a href="#ip-dns" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">IP &amp; DNS</a>
+                <a href="#tcp-udp" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">TCP vs UDP</a>
+                <a href="#layers" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">7 Layers</a>
+                <a href="#tools" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Tools</a>
+                <a href="#quiz" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Quiz</a>
+            </nav>
+
+            <!-- Controls -->
+            <div class="flex items-center gap-2">
+                <button id="themeToggle" aria-label="Toggle Light/Dark Mode" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                    <svg id="sunIcon" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></svg>
+                    <svg id="moonIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                </button>
+                <button id="mobileMenuBtn" aria-label="Open Menu" class="lg:hidden p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Menu -->
+        <div id="mobileMenu" class="hidden lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 space-y-1">
+            <a href="#devices" class="mobile-link block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">9 Network Devices</a>
+            <a href="#simulator" class="mobile-link block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Packet Simulator</a>
+            <a href="#journey" class="mobile-link block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">How a Website Loads</a>
+            <a href="#sizes" class="mobile-link block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Network Sizes</a>
+            <a href="#topologies" class="mobile-link block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Network Layouts</a>
+            <a href="#ip-dns" class="mobile-link block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Addresses &amp; Phonebook</a>
+            <a href="#tcp-udp" class="mobile-link block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">TCP vs UDP Race</a>
+            <a href="#cables" class="mobile-link block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Cables &amp; Waves</a>
+            <a href="#layers" class="mobile-link block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">The 7 Layers</a>
+            <a href="#tools" class="mobile-link block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Check-Up Tools</a>
+            <a href="#quiz" class="mobile-link block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Quiz</a>
+        </div>
+    </header>
+
+    <!-- ==================== 1. HERO SECTION ==================== -->
+    <section class="relative overflow-hidden border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+        <div class="absolute -top-24 -left-24 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -right-24 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10">
+            <!-- Left Text -->
+            <div class="lg:col-span-6 text-center lg:text-left">
+                <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs font-semibold mb-5">
+                    <span class="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
+                    Zero confusing tech words • Pure visual learning
+                </span>
+                <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.12] text-slate-900 dark:text-white">
+                    Learn Computer Networks with <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-600 dark:from-blue-400 dark:via-indigo-400 dark:to-emerald-400">Simple Visuals</span>
+                </h1>
+                <p class="mt-5 text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl mx-auto lg:mx-0">
+                    Ever wondered how a message flies from your phone to a friend across the world? We explain it using everyday things like post offices, phonebooks, and traffic guards—with live animations you can play with.
+                </p>
+                <div class="mt-8 flex flex-wrap justify-center lg:justify-start gap-3.5">
+                    <a href="#devices" class="px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-lg shadow-blue-600/25 transition-all inline-flex items-center gap-2">
+                        Start Exploring
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+                    </a>
+                    <a href="#simulator" class="px-6 py-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-white font-semibold border border-slate-200 dark:border-slate-700 transition-all inline-flex items-center gap-2">
+                        <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                        Try Live Simulator
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right Animated Hero SVG (Glowing Home Network) -->
+            <div class="lg:col-span-6">
+                <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-850 p-4 sm:p-6 shadow-sm bg-dot-grid">
+                    <svg viewBox="0 0 540 310" class="w-full h-auto">
+                        <!-- Flowing connection cables -->
+                        <path id="heroPath1" d="M 110 85 Q 190 120 265 155" fill="none" stroke="#3b82f6" stroke-width="3" class="flow-line"/>
+                        <path id="heroPath2" d="M 110 225 Q 190 190 265 155" fill="none" stroke="#6366f1" stroke-width="3" class="flow-line"/>
+                        <path id="heroPath3" d="M 275 155 L 430 155" fill="none" stroke="#10b981" stroke-width="3.5" class="flow-fast"/>
+
+                        <!-- Moving glowing data dots -->
+                        <circle r="5.5" fill="#3b82f6" class="packet-glow">
+                            <animateMotion dur="2.2s" repeatCount="indefinite" path="M 110 85 Q 190 120 265 155"/>
+                        </circle>
+                        <circle r="5.5" fill="#6366f1" class="packet-glow">
+                            <animateMotion dur="2.6s" repeatCount="indefinite" begin="0.5s" path="M 110 225 Q 190 190 265 155"/>
+                        </circle>
+                        <circle r="6" fill="#10b981" class="packet-glow">
+                            <animateMotion dur="1.8s" repeatCount="indefinite" path="M 275 155 L 430 155"/>
+                        </circle>
+                        <circle r="5" fill="#f59e0b" class="packet-glow">
+                            <animateMotion dur="2s" repeatCount="indefinite" begin="0.9s" path="M 430 155 L 275 155"/>
+                        </circle>
+
+                        <!-- Laptop -->
+                        <g transform="translate(55, 48)">
+                            <rect x="0" y="0" width="90" height="58" rx="10" fill="white" class="dark:fill-slate-800" stroke="#3b82f6" stroke-width="2.5"/>
+                            <rect x="14" y="12" width="62" height="32" rx="4" fill="#dbeafe"/>
+                            <path d="M8 50 h74" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
+                            <text x="45" y="75" text-anchor="middle" fill="currentColor" font-size="11" font-weight="700" class="text-slate-700 dark:text-slate-200">Your Laptop</text>
+                        </g>
+
+                        <!-- Phone -->
+                        <g transform="translate(55, 190)">
+                            <rect x="20" y="0" width="50" height="72" rx="10" fill="white" class="dark:fill-slate-800" stroke="#6366f1" stroke-width="2.5"/>
+                            <rect x="27" y="10" width="36" height="46" rx="4" fill="#e0e7ff"/>
+                            <circle cx="45" cy="63" r="3" fill="#6366f1"/>
+                            <text x="45" y="90" text-anchor="middle" fill="currentColor" font-size="11" font-weight="700" class="text-slate-700 dark:text-slate-200">Your Phone</text>
+                        </g>
+
+                        <!-- Home Router -->
+                        <g transform="translate(220, 112)">
+                            <line x1="25" y1="22" x2="18" y2="-4" stroke="#10b981" stroke-width="3.5" stroke-linecap="round"/>
+                            <line x1="85" y1="22" x2="92" y2="-4" stroke="#10b981" stroke-width="3.5" stroke-linecap="round"/>
+                            <rect x="0" y="20" width="110" height="46" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="3"/>
+                            <circle cx="24" cy="43" r="4" fill="#10b981" class="led-fast"/>
+                            <circle cx="40" cy="43" r="4" fill="#059669" class="led-mid"/>
+                            <circle cx="56" cy="43" r="4" fill="#3b82f6" class="led-slow"/>
+                            <rect x="72" y="38" width="22" height="10" rx="3" fill="#059669"/>
+                            <text x="55" y="86" text-anchor="middle" fill="currentColor" font-size="12" font-weight="800" class="text-slate-800 dark:text-white">Home Router</text>
+                        </g>
+
+                        <!-- Internet Cloud -->
+                        <g transform="translate(385, 102)">
+                            <path d="M25 65 C5 65 0 42 18 35 C20 12 52 5 68 22 C88 18 108 32 102 52 C114 58 108 75 88 75 L25 75 Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+                            <circle cx="58" cy="45" r="14" fill="none" stroke="#0284c7" stroke-width="2"/>
+                            <ellipse cx="58" cy="45" rx="6" ry="14" fill="none" stroke="#0284c7" stroke-width="1.5"/>
+                            <line x1="44" y1="45" x2="72" y2="45" stroke="#0284c7" stroke-width="1.5"/>
+                            <text x="58" y="96" text-anchor="middle" fill="currentColor" font-size="12" font-weight="800" class="text-slate-800 dark:text-white">The Internet</text>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 2. NETWORK DEVICES GALLERY (9 CARDS) ==================== -->
+    <section id="devices" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">The Building Blocks</span>
+            <h2 class="text-3xl sm:text-4xl font-bold tracking-tight mt-2">9 Network Devices Explained Simply</h2>
+            <p class="text-slate-600 dark:text-slate-400 mt-3">Notice the blinking little lights? Click any device to read its everyday story, pros, and cons.</p>
+        </div>
+        <div id="deviceGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- ==================== 3. INTERACTIVE PACKET SIMULATOR ==================== -->
+    <section id="simulator" class="py-16 sm:py-20 bg-white dark:bg-slate-900 border-y border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Play &amp; Watch</span>
+                <h2 class="text-3xl sm:text-4xl font-bold tracking-tight mt-2">Live Packet Simulator</h2>
+                <p class="text-slate-600 dark:text-slate-400 mt-3">Send a message from <strong>PC-A</strong> and watch how a <strong>Hub</strong> shouts to everyone, a <strong>Switch</strong> delivers straight to the right desk, and a <strong>Router</strong> bridges two separate homes!</p>
+            </div>
+
+            <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-850 overflow-hidden shadow-sm">
+                <!-- Controls -->
+                <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                    <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 w-full lg:w-auto overflow-x-auto">
+                        <button data-mode="hub" class="sim-mode-btn flex-1 lg:flex-none px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-all">Hub (Shout to All)</button>
+                        <button data-mode="switch" class="sim-mode-btn flex-1 lg:flex-none px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-all">Switch (Smart Sorter)</button>
+                        <button data-mode="router" class="sim-mode-btn flex-1 lg:flex-none px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-all">Router (Two Homes)</button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Send from PC-A to:</span>
+                        <button data-target="B" class="sim-send-btn px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-all disabled:opacity-50">PC-B</button>
+                        <button data-target="C" class="sim-send-btn px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition-all disabled:opacity-50">PC-C</button>
+                        <button data-target="D" class="sim-send-btn px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-all disabled:opacity-50">PC-D</button>
+                    </div>
+                </div>
+
+                <!-- Canvas + Memory Table -->
+                <div class="grid grid-cols-1 lg:grid-cols-12">
+                    <div class="lg:col-span-8 p-4 sm:p-6 bg-dot-grid flex items-center justify-center min-h-[340px]">
+                        <svg id="simSvg" viewBox="0 0 680 320" class="w-full h-auto max-w-2xl select-none"></svg>
+                    </div>
+                    <div class="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col gap-4">
+                        <div>
+                            <div class="flex items-center justify-between mb-2.5">
+                                <h3 id="simPanelTitle" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Memory Table</h3>
+                                <span id="simPanelBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold"></span>
+                            </div>
+                            <div id="simTable" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-850 p-3 text-xs font-mono"></div>
+                        </div>
+                        <div class="text-xs text-slate-500 dark:text-slate-400">
+                            Tip: In <strong>Switch</strong> mode, click <strong>PC-B</strong> once so the switch learns where it sits, then click <strong>PC-B</strong> again to see the private shortcut!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step-by-Step Story Box -->
+                <div class="p-4 sm:p-5 border-t border-slate-200 dark:border-slate-800 bg-slate-900 text-slate-100">
+                    <div class="text-xs font-bold uppercase tracking-wider text-blue-400 mb-2">Step-by-Step Story</div>
+                    <div id="simStory" class="text-sm leading-relaxed space-y-1">
+                        Pick a mode above and click <strong>PC-B</strong>, <strong>PC-C</strong>, or <strong>PC-D</strong> to watch your message travel!
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 4. HOW A WEBSITE LOADS (6-STEP JOURNEY) ==================== -->
+    <section id="journey" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Everyday Magic</span>
+            <h2 class="text-3xl sm:text-4xl font-bold tracking-tight mt-2">How a Website Loads in 6 Simple Steps</h2>
+            <p class="text-slate-600 dark:text-slate-400 mt-3">All of this happens in less than a blink of an eye when you tap a link.</p>
+        </div>
+
+        <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-8 shadow-sm">
+            <!-- Visual Journey Track -->
+            <div id="journeyTrack" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-8"></div>
+
+            <!-- Active Step Story Card -->
+            <div id="journeyStory" class="rounded-2xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-5"></div>
+
+            <!-- Controls -->
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <button id="journeyPrev" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">← Previous</button>
+                <button id="journeyNext" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-colors">Next Step →</button>
+                <button id="journeyAuto" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-colors inline-flex items-center gap-2">
+                    <span id="autoPlayIcon">▶</span> <span id="autoPlayText">Auto-Play</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 5. NETWORK SIZES (PAN, LAN, MAN, WAN) ==================== -->
+    <section id="sizes" class="py-16 sm:py-20 bg-white dark:bg-slate-900 border-y border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">From Pocket to Planet</span>
+                <h2 class="text-3xl sm:text-4xl font-bold tracking-tight mt-2">The 4 Sizes of Networks</h2>
+                <p class="text-slate-600 dark:text-slate-400 mt-3">Just like roads grow from driveways to highways, networks grow from your desk to the entire Earth.</p>
+            </div>
+            <div id="sizesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        </div>
+    </section>
+
+    <!-- ==================== 6. NETWORK LAYOUTS / TOPOLOGIES ==================== -->
+    <section id="topologies" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+            <span class="text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">Shapes of Networks</span>
+            <h2 class="text-3xl sm:text-4xl font-bold tracking-tight mt-2">Network Layouts (Break-a-Cable Test!)</h2>
+            <p class="text-slate-600 dark:text-slate-400 mt-3">Click a shape below, then hit <strong>"Simulate Broken Cable"</strong> to see which layouts survive and which ones stop working.</p>
+        </div>
+
+        <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-sm">
+            <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
+                <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 overflow-x-auto max-w-full">
+                    <button data-topo="star" class="topo-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-all">Star</button>
+                    <button data-topo="bus" class="topo-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-all">Bus</button>
+                    <button data-topo="ring" class="topo-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-all">Ring</button>
+                    <button data-topo="mesh" class="topo-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-all">Mesh</button>
+                </div>
+                <button id="breakCableBtn" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition-all inline-flex items-center gap-2">
+                    ✂️ <span>Simulate Broken Cable</span>
+                </button>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-12">
+                <div class="lg:col-span-7 p-6 bg-dot-grid flex items-center justify-center min-h-[290px]">
+                    <svg id="topoSvg" viewBox="0 0 480 260" class="w-full h-auto max-w-md"></svg>
+                </div>
+                <div id="topoInfo" class="lg:col-span-5 p-6 border-t lg:border-t-0 lg:border-l border-slate-200 dark:border-slate-800 flex flex-col justify-center"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 7. IP ADDRESSES & DNS ==================== -->
+    <section id="ip-dns" class="py-16 sm:py-20 bg-white dark:bg-slate-900 border-y border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">How Computers Find Each Other</span>
+                <h2 class="text-3xl sm:text-4xl font-bold tracking-tight mt-2">Street Addresses &amp; Phonebooks (IP &amp; DNS)</h2>
+                <p class="text-slate-600 dark:text-slate-400 mt-3">No memorizing weird number codes! Here is the easiest way to picture them.</p>
+            </div>
+
+            <!-- Side-by-Side Visual Analogies -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+                <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-850 p-6">
+                    <div class="text-2xl mb-2">🏠 + 🔢</div>
+                    <h3 class="text-xl font-bold">Street Address vs. Computer Number (IP)</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                        Just like a mail carrier needs your street address to drop off a parcel, the internet needs your device's number (an <strong>IP address</strong>) like <code class="px-1.5 py-0.5 rounded bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 font-mono text-xs">192.168.1.5</code> to send your video back to your screen.
+                    </p>
+                </div>
+                <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-850 p-6">
+                    <div class="text-2xl mb-2">🏢 + 🚪</div>
+                    <h3 class="text-xl font-bold">Building Address vs. Flat Number</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                        Your <strong>Public IP</strong> is like the apartment building's front street address (the whole world sees it). Your <strong>Private IP</strong> is like your flat number—only your home router uses it to hand mail to your phone instead of your TV!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Mini Interactive DNS Phonebook Lookup -->
+            <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-850 p-6 sm:p-8 max-w-4xl mx-auto">
+                <div class="text-center mb-6">
+                    <h3 class="text-xl font-bold">Try the Internet Phonebook (DNS Lookup)</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Click a friendly website name to watch the phonebook turn it into the computer's real number:</p>
+                </div>
+                <div class="flex flex-wrap justify-center gap-3 mb-6">
+                    <button data-domain="google.com" data-ip="142.250.190.78" class="dns-btn px-5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-blue-500 font-semibold text-sm shadow-sm transition-all">google.com</button>
+                    <button data-domain="youtube.com" data-ip="142.250.190.46" class="dns-btn px-5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-rose-500 font-semibold text-sm shadow-sm transition-all">youtube.com</button>
+                    <button data-domain="wikipedia.org" data-ip="208.80.154.224" class="dns-btn px-5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 font-semibold text-sm shadow-sm transition-all">wikipedia.org</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 items-center gap-4 text-center">
+                    <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                        <div class="text-xs font-bold uppercase text-slate-400">Friendly Name</div>
+                        <div id="dnsName" class="mt-1 text-lg font-extrabold text-blue-600 dark:text-blue-400">—</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800">
+                        <div class="text-2xl mb-1">📖</div>
+                        <div id="dnsStatus" class="text-xs font-bold text-amber-800 dark:text-amber-300">Waiting for you to click a website...</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                        <div class="text-xs font-bold uppercase text-slate-400">Computer Number</div>
+                        <div id="dnsIp" class="mt-1 text-lg font-mono font-extrabold text-emerald-600 dark:text-emerald-400">—</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 8. TCP VS UDP ANIMATED RACE ==================== -->
+    <section id="tcp-udp" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+            <span class="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">Two Delivery Styles</span>
+            <h2 class="text-3xl sm:text-4xl font-bold tracking-tight mt-2">TCP vs. UDP: The Parcel Race</h2>
+            <p class="text-slate-600 dark:text-slate-400 mt-3">Hit <strong>Start Delivery</strong> and watch what happens when parcel #2 gets lost on the road!</p>
+        </div>
+
+        <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm">
+            <div class="space-y-6">
+                <!-- TCP Track -->
+                <div class="rounded-2xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/50 dark:bg-blue-950/20 p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="font-extrabold text-blue-700 dark:text-blue-300 text-lg">📦 TCP — The "Registered Parcel"</h3>
+                            <p class="text-xs text-slate-600 dark:text-slate-400">Used for websites, emails &amp; bank transfers. Every single piece MUST arrive safely.</p>
+                        </div>
+                        <span id="tcpBadge" class="px-3 py-1 rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-800 dark:text-blue-200 text-xs font-bold">Ready</span>
+                    </div>
+                    <svg id="tcpSvg" viewBox="0 0 600 64" class="w-full h-16">
+                        <line x1="30" y1="32" x2="570" y2="32" stroke="#93c5fd" stroke-width="6" stroke-linecap="round"/>
+                        <circle cx="30" cy="32" r="12" fill="#2563eb"/>
+                        <text x="30" y="36" text-anchor="middle" fill="white" font-size="9" font-weight="700">A</text>
+                        <circle cx="570" cy="32" r="12" fill="#2563eb"/>
+                        <text x="570" y="36" text-anchor="middle" fill="white" font-size="9" font-weight="700">B</text>
+                        <g id="tcpPackets"></g>
+                    </svg>
+                </div>
+
+                <!-- UDP Track -->
+                <div class="rounded-2xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/20 p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="font-extrabold text-emerald-700 dark:text-emerald-300 text-lg">📣 UDP — The "Live Shout"</h3>
+                            <p class="text-xs text-slate-600 dark:text-slate-400">Used for video calls, live sports &amp; online games. Super fast—doesn't wait for lost pieces!</p>
+                        </div>
+                        <span id="udpBadge" class="px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 text-xs font-bold">Ready</span>
+                    </div>
+                    <svg id="udpSvg" viewBox="0 0 600 64" class="w-full h-16">
+                        <line x1="30" y1="32" x2="570" y2="32" stroke="#6ee7b7" stroke-width="6" stroke-linecap="round"/>
+                        <circle cx="30" cy="32" r="12" fill="#059669"/>
+                        <text x="30" y="36" text-anchor="middle" fill="white" font-size="9" font-weight="700">A</text>
+                        <circle cx="570" cy="32" r="12" fill="#059669"/>
+                        <text x="570" y="36" text-anchor="middle" fill="white" font-size="9" font-weight="700">B</text>
+                        <g id="udpPackets"></g>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p id="raceStory" class="text-sm text-slate-600 dark:text-slate-300">Click <strong>Start Delivery</strong> to race both delivery styles side by side!</p>
+                <button id="startRaceBtn" class="shrink-0 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-sm transition-all disabled:opacity-50">
+                    ▶ Start Delivery
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 9. CABLES & WIRELESS SIGNALS ==================== -->
+    <section id="cables" class="py-16 sm:py-20 bg-white dark:bg-slate-900 border-y border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">How Signals Travel</span>
+                <h2 class="text-3xl sm:text-4xl font-bold tracking-tight mt-2">Cables &amp; Wireless Waves</h2>
+                <p class="text-slate-600 dark:text-slate-400 mt-3">Data can travel as electricity in copper, glowing light in glass, or invisible waves through the air.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Copper Ethernet -->
+                <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-850 p-5">
+                    <svg viewBox="0 0 180 80" class="w-full h-20 mb-4">
+                        <rect x="10" y="28" width="160" height="24" rx="12" fill="#fed7aa" stroke="#ea580c" stroke-width="2.5"/>
+                        <path d="M22 40 L158 40" stroke="#ea580c" stroke-width="3" class="flow-fast"/>
+                        <rect x="148" y="22" width="24" height="36" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+                    </svg>
+                    <h3 class="font-bold text-lg">Copper Ethernet</h3>
+                    <p class="text-xs font-semibold text-orange-600 dark:text-orange-400 mt-0.5">Electricity through wire</p>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 mt-2">Reliable, everyday cable for plugging a PC, TV, or game console right into your router.</p>
+                </div>
+                <!-- Fiber Optic -->
+                <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-850 p-5">
+                    <svg viewBox="0 0 180 80" class="w-full h-20 mb-4">
+                        <rect x="10" y="24" width="160" height="32" rx="16" fill="#cffafe" stroke="#0891b2" stroke-width="2.5"/>
+                        <path d="M16 40 L45 28 L75 52 L105 28 L135 52 L164 40" fill="none" stroke="#06b6d4" stroke-width="3.5" stroke-linejoin="round" class="flow-fast"/>
+                        <circle r="4" fill="#22d3ee" class="packet-glow">
+                            <animateMotion dur="1.4s" repeatCount="indefinite" path="M16 40 L45 28 L75 52 L105 28 L135 52 L164 40"/>
+                        </circle>
+                    </svg>
+                    <h3 class="font-bold text-lg">Fiber Optic Cable</h3>
+                    <p class="text-xs font-semibold text-cyan-600 dark:text-cyan-400 mt-0.5">Bouncing light in glass</p>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 mt-2">Blazing fast! Shoots pulses of pure light down a hair-thin glass tube for long distances.</p>
+                </div>
+                <!-- Wi-Fi -->
+                <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-850 p-5">
+                    <svg viewBox="0 0 180 80" class="w-full h-20 mb-4">
+                        <path d="M40 30 A55 55 0 0 1 140 30" fill="none" stroke="#3b82f6" stroke-width="4" stroke-linecap="round" class="wave-3"/>
+                        <path d="M58 43 A36 36 0 0 1 122 43" fill="none" stroke="#3b82f6" stroke-width="4" stroke-linecap="round" class="wave-2"/>
+                        <path d="M74 56 A18 18 0 0 1 106 56" fill="none" stroke="#3b82f6" stroke-width="4" stroke-linecap="round" class="wave-1"/>
+                        <circle cx="90" cy="66" r="6" fill="#2563eb"/>
+                    </svg>
+                    <h3 class="font-bold text-lg">Wi-Fi Radio Waves</h3>
+                    <p class="text-xs font-semibold text-blue-600 dark:text-blue-400 mt-0.5">Invisible air waves</p>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 mt-2">Lets phones and laptops stay online anywhere in your house with zero cables tripping you.</p>
+                </div>
+                <!-- Bluetooth -->
+                <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-850 p-5">
+                    <svg viewBox="0 0 180 80" class="w-full h-20 mb-4">
+                        <circle cx="90" cy="40" r="28" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2.5"/>
+                        <path d="M84 22 L102 33 L84 44 L102 55 L84 62 V18" fill="none" stroke="#4f46e5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,-1)"/>
+                    </svg>
+                    <h3 class="font-bold text-lg">Bluetooth</h3>
+                    <p class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 mt-0.5">Short-range helper</p>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 mt-2">Saves battery while linking nearby gadgets like headphones, smartwatches, and speakers.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 10. THE 7 LAYERS (SENDING A LETTER) ==================== -->
+    <section id="layers" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+            <span class="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">The Big Picture</span>
+            <h2 class="text-3xl sm:text-4xl font-bold tracking-tight mt-2">The 7 Layers (Like Sending a Letter)</h2>
+            <p class="text-slate-600 dark:text-slate-400 mt-3">Engineers broke networking into 7 neat steps so it's easier to build and fix. Click any step below!</p>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 max-w-5xl mx-auto items-start">
+            <div id="osiStack" class="lg:col-span-6 space-y-2"></div>
+            <div id="osiDetail" class="lg:col-span-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-7 shadow-sm sticky top-24"></div>
+        </div>
+    </section>
+
+    <!-- ==================== 11. SIMPLE CHECK-UP TOOLS (MINI TERMINAL) ==================== -->
+    <section id="tools" class="py-16 sm:py-20 bg-white dark:bg-slate-900 border-y border-slate-200 dark:border-slate-800">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Play Detective</span>
+                <h2 class="text-3xl sm:text-4xl font-bold tracking-tight mt-2">Simple Check-Up Tools</h2>
+                <p class="text-slate-600 dark:text-slate-400 mt-3">When the Wi-Fi acts weird, helpers use these 4 quick commands. Click any button to try one!</p>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-2.5 mb-5">
+                <button data-cmd="ping" class="tool-btn px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-sm font-mono font-semibold hover:bg-blue-600 transition-colors">ping</button>
+                <button data-cmd="tracert" class="tool-btn px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-sm font-mono font-semibold hover:bg-indigo-600 transition-colors">tracert</button>
+                <button data-cmd="ipconfig" class="tool-btn px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-sm font-mono font-semibold hover:bg-emerald-600 transition-colors">ipconfig</button>
+                <button data-cmd="nslookup" class="tool-btn px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-sm font-mono font-semibold hover:bg-amber-600 transition-colors">nslookup</button>
+            </div>
+
+            <div class="rounded-2xl overflow-hidden border border-slate-700 shadow-lg bg-slate-950 text-slate-100">
+                <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                    <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                    <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                    <span class="ml-2 text-xs font-mono text-slate-400">friendly-checkup-tool</span>
+                </div>
+                <pre id="termOutput" class="p-5 font-mono text-xs sm:text-sm leading-relaxed overflow-x-auto text-emerald-300">Click one of the buttons above to run a quick pretend check-up!</pre>
+                <div id="termExplain" class="px-5 py-4 bg-slate-900 border-t border-slate-800 text-sm text-slate-200">
+                    <strong>In plain English:</strong> These tools help you find out if a website is awake, what path your message took, and what your own address is.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 12. COMPARISON TABLE & 8-QUESTION QUIZ ==================== -->
+    <section id="comparison" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Cheat Sheet</span>
+            <h2 class="text-3xl sm:text-4xl font-bold tracking-tight mt-2">Hub vs. Switch vs. Router</h2>
+            <p class="text-slate-600 dark:text-slate-400 mt-3">Everything you need to remember in one simple table.</p>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm mb-20">
+            <table class="w-full text-left border-collapse min-w-[600px] text-sm">
+                <thead>
+                    <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-850 text-xs font-bold uppercase tracking-wider text-slate-500">
+                        <th class="p-4 sm:p-5">Question</th>
+                        <th class="p-4 sm:p-5 text-amber-600 dark:text-amber-400">Hub</th>
+                        <th class="p-4 sm:p-5 text-blue-600 dark:text-blue-400">Switch</th>
+                        <th class="p-4 sm:p-5 text-emerald-600 dark:text-emerald-400">Router</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200/80 dark:divide-slate-800">
+                    <tr><td class="p-4 sm:p-5 font-semibold">Simple Nickname</td><td class="p-4 sm:p-5">📢 Megaphone</td><td class="p-4 sm:p-5">📬 Smart Mail Sorter</td><td class="p-4 sm:p-5">🚦 Traffic Guard</td></tr>
+                    <tr><td class="p-4 sm:p-5 font-semibold">Where does it send data?</td><td class="p-4 sm:p-5">To everyone at once</td><td class="p-4 sm:p-5">Only to the right desk</td><td class="p-4 sm:p-5">Between different networks</td></tr>
+                    <tr><td class="p-4 sm:p-5 font-semibold">Does it remember devices?</td><td class="p-4 sm:p-5 text-rose-600 dark:text-rose-400 font-medium">No</td><td class="p-4 sm:p-5 text-blue-600 dark:text-blue-400 font-medium">Yes (desk numbers)</td><td class="p-4 sm:p-5 text-emerald-600 dark:text-emerald-400 font-medium">Yes (network roads)</td></tr>
+                    <tr><td class="p-4 sm:p-5 font-semibold">Used today?</td><td class="p-4 sm:p-5">Almost never (old)</td><td class="p-4 sm:p-5">Every office &amp; school</td><td class="p-4 sm:p-5">Every home &amp; internet</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 8-Question Friendly Quiz -->
+        <div id="quiz" class="max-w-3xl mx-auto scroll-mt-24">
+            <div class="text-center mb-8">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Final Check</span>
+                <h2 class="text-3xl sm:text-4xl font-bold tracking-tight mt-2">Friendly 8-Question Quiz</h2>
+                <p class="text-slate-600 dark:text-slate-400 mt-2">No pressure—just a fun way to see how much you picked up!</p>
+            </div>
+
+            <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm">
+                <div class="flex items-center justify-between text-sm font-semibold mb-2">
+                    <span id="quizProgress" class="text-slate-500">Question 1 of 8</span>
+                    <span id="quizScore" class="px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-xs font-bold">Score: 0 / 8</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mb-6">
+                    <div id="quizBar" class="h-full bg-blue-600 transition-all duration-300" style="width: 12.5%"></div>
+                </div>
+                <div id="quizBody"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <span class="font-bold text-slate-800 dark:text-white">Net<span class="text-blue-600 dark:text-blue-400">Visual</span></span>
+            <span>Simple, visual computer networking for curious beginners everywhere.</span>
+        </div>
+    </footer>
+
+    <!-- Device Modal -->
+    <div id="deviceModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
+        <div id="modalBox" class="modal-pop w-full max-w-lg rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"></div>
+    </div>
+
+    <!-- ==================== VANILLA JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // --- 1. THEME & MOBILE MENU ---
+        const themeToggle = document.getElementById('themeToggle');
+        const sunIcon = document.getElementById('sunIcon');
+        const moonIcon = document.getElementById('moonIcon');
+        function setDark(isDark) {
+            document.documentElement.classList.toggle('dark', isDark);
+            sunIcon.classList.toggle('hidden', !isDark);
+            moonIcon.classList.toggle('hidden', isDark);
+        }
+        const saved = localStorage.getItem('netvisual-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) setDark(true);
+        themeToggle.addEventListener('click', () => {
+            const next = !document.documentElement.classList.contains('dark');
+            setDark(next);
+            localStorage.setItem('netvisual-theme', next ? 'dark' : 'light');
+        });
+
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+        document.querySelectorAll('.mobile-link').forEach(a => a.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+
+        // --- 2. 9 NETWORK DEVICES GALLERY ---
+        const DEVICES = [
+            {
+                name: 'Hub', nick: 'The Megaphone', badge: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300',
+                short: 'Shouts every message out to every single computer plugged into it.',
+                how: 'A hub has zero memory. When one computer sends a message, the hub blindly copies that message out of every other plug at the same time.',
+                when: 'Hardly used anymore—mostly replaced by the smarter Switch.',
+                pros: ['Super cheap and simple', 'No setup needed'],
+                cons: ['Very messy and slow when busy', 'Zero privacy—everyone hears everything'],
+                svg: `<svg viewBox="0 0 140 70" class="w-full h-20"><rect x="14" y="20" width="112" height="30" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/><rect x="26" y="30" width="12" height="10" rx="2" fill="#f59e0b"/><rect x="46" y="30" width="12" height="10" rx="2" fill="#f59e0b"/><rect x="66" y="30" width="12" height="10" rx="2" fill="#f59e0b"/><rect x="86" y="30" width="12" height="10" rx="2" fill="#f59e0b"/><circle cx="112" cy="30" r="3" fill="#10b981" class="led-fast"/><circle cx="112" cy="40" r="3" fill="#f59e0b" class="led-mid"/></svg>`
+            },
+            {
+                name: 'Switch', nick: 'The Smart Mail Sorter', badge: 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300',
+                short: 'Sends messages privately straight to the exact desk they belong to.',
+                how: 'A switch keeps a little notebook of which computer sits on which plug. When a message arrives, it peeks at the label and sends it ONLY to the right computer.',
+                when: 'In offices, schools, and gaming rooms to connect lots of wired computers together.',
+                pros: ['Fast and quiet—no shouting', 'Much safer and more private than a hub'],
+                cons: ['Costs a bit more than a hub', 'Only works inside one building/home'],
+                svg: `<svg viewBox="0 0 140 70" class="w-full h-20"><rect x="10" y="20" width="120" height="30" rx="7" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/><rect x="20" y="30" width="10" height="10" rx="2" fill="#2563eb"/><rect x="35" y="30" width="10" height="10" rx="2" fill="#2563eb"/><rect x="50" y="30" width="10" height="10" rx="2" fill="#2563eb"/><rect x="65" y="30" width="10" height="10" rx="2" fill="#2563eb"/><rect x="80" y="30" width="10" height="10" rx="2" fill="#2563eb"/><circle cx="105" cy="30" r="2.8" fill="#10b981" class="led-fast"/><circle cx="115" cy="30" r="2.8" fill="#3b82f6" class="led-mid"/><circle cx="105" cy="40" r="2.8" fill="#10b981" class="led-slow"/></svg>`
+            },
+            {
+                name: 'Router', nick: 'The Traffic Guard', badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300',
+                short: 'Connects your home to the big Internet and picks the best road.',
+                how: 'Just like a traffic cop at a busy crossroad, a router connects two separate networks (like your home and the outside world) and directs traffic cleanly.',
+                when: 'In practically every home and office that uses the Internet.',
+                pros: ['Links you to the whole world', 'Hands out addresses to your phones and laptops'],
+                cons: ['Needs a little setup', 'More expensive than a simple switch'],
+                svg: `<svg viewBox="0 0 140 70" class="w-full h-20"><line x1="38" y1="26" x2="30" y2="8" stroke="#059669" stroke-width="3.5" stroke-linecap="round"/><line x1="102" y1="26" x2="110" y2="8" stroke="#059669" stroke-width="3.5" stroke-linecap="round"/><rect x="20" y="25" width="100" height="29" rx="9" fill="#d1fae5" stroke="#059669" stroke-width="2.5"/><circle cx="38" cy="40" r="3.5" fill="#10b981" class="led-fast"/><circle cx="52" cy="40" r="3.5" fill="#059669" class="led-mid"/><circle cx="66" cy="40" r="3.5" fill="#3b82f6" class="led-slow"/><rect x="82" y="34" width="24" height="11" rx="3" fill="#059669"/></svg>`
+            },
+            {
+                name: 'Modem', nick: 'The Translator', badge: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300',
+                short: 'Turns the cable signal from your Internet company into home Internet.',
+                how: 'The wire coming from the street speaks a slightly different "signal language." The modem translates it into clean computer data your router can use.',
+                when: 'Right where the Internet cable enters your house.',
+                pros: ['Essential doorway to the Internet', 'Set it up once and forget it'],
+                cons: ['By itself, it usually only talks to one router'],
+                svg: `<svg viewBox="0 0 140 70" class="w-full h-20"><rect x="38" y="10" width="64" height="50" rx="10" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2.5"/><circle cx="55" cy="25" r="3.2" fill="#10b981" class="led-fast"/><circle cx="70" cy="25" r="3.2" fill="#4f46e5" class="led-mid"/><circle cx="85" cy="25" r="3.2" fill="#4f46e5" class="led-slow"/><path d="M48 44 Q59 35 70 44 T92 44" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round"/></svg>`
+            },
+            {
+                name: 'Wi-Fi Access Point', nick: 'The Wireless Tower', badge: 'bg-cyan-100 text-cyan-800 dark:bg-cyan-900/50 dark:text-cyan-300',
+                short: 'Turns a wired cable into invisible Wi-Fi so phones can connect freely.',
+                how: 'It plugs into your router or switch with a cable and beams out gentle radio waves so phones, tablets, and laptops can go online without wires.',
+                when: 'On ceilings in big houses, hotels, airports, and cafes.',
+                pros: ['Great Wi-Fi coverage in big rooms', 'Handles lots of phones at once'],
+                cons: ['Thick brick walls can weaken the signal'],
+                svg: `<svg viewBox="0 0 140 70" class="w-full h-20"><path d="M42 24 A34 34 0 0 1 98 24" fill="none" stroke="#0891b2" stroke-width="2.5" stroke-linecap="round" class="wave-2"/><path d="M54 32 A20 20 0 0 1 86 32" fill="none" stroke="#0891b2" stroke-width="2.5" stroke-linecap="round" class="wave-1"/><rect x="46" y="40" width="48" height="18" rx="9" fill="#cffafe" stroke="#0891b2" stroke-width="2.5"/><circle cx="70" cy="49" r="3.5" fill="#10b981" class="led-slow"/></svg>`
+            },
+            {
+                name: 'Firewall', nick: 'The Security Guard', badge: 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300',
+                short: 'Checks every visitor at the door and blocks bad or sneaky traffic.',
+                how: 'It sits between your safe home network and the wild Internet. It checks every incoming message against a safety list and turns strangers away.',
+                when: 'Built into home routers, your computer, and every company office.',
+                pros: ['Keeps hackers and sneaky programs out', 'Gives you peace of mind'],
+                cons: ['Strict rules can sometimes block a safe app by mistake'],
+                svg: `<svg viewBox="0 0 140 70" class="w-full h-20"><path d="M70 8 L104 20 V38 C104 52 86 61 70 65 C54 61 36 52 36 38 V20 Z" fill="#ffe4e6" stroke="#e11d48" stroke-width="2.5" stroke-linejoin="round"/><path d="M56 37 L66 47 L86 27" fill="none" stroke="#e11d48" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="70" cy="18" r="2.5" fill="#e11d48" class="led-fast"/></svg>`
+            },
+            {
+                name: 'Repeater', nick: 'The Signal Booster', badge: 'bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-300',
+                short: 'Catches a weak, tired signal and makes it strong and fresh again.',
+                how: 'Over long hallways or thick walls, signals fade. A repeater listens to the faint whisper and shouts it back out at full strength.',
+                when: 'In upstairs bedrooms or basements where Wi-Fi bars are low.',
+                pros: ['Easy way to kill Wi-Fi dead zones', 'Affordable'],
+                cons: ['Can slightly slow down speed compared to a cable'],
+                svg: `<svg viewBox="0 0 140 70" class="w-full h-20"><path d="M22 35 h26" stroke="#fb923c" stroke-width="2" stroke-dasharray="4 4"/><rect x="50" y="18" width="40" height="34" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="2.5"/><path d="M92 35 h28" stroke="#ea580c" stroke-width="4" class="flow-fast"/><circle cx="70" cy="30" r="3.5" fill="#10b981" class="led-fast"/><circle cx="70" cy="42" r="3.5" fill="#ea580c" class="led-mid"/></svg>`
+            },
+            {
+                name: 'Bridge', nick: 'The Connector', badge: 'bg-teal-100 text-teal-800 dark:bg-teal-900/50 dark:text-teal-300',
+                short: 'Links two small separate room networks so they act like one big room.',
+                how: 'It watches traffic on both sides and only lets messages cross the bridge if they really need to reach the other side.',
+                when: 'When joining two neighboring offices or older network pieces together.',
+                pros: ['Keeps local traffic on its own side', 'Reduces clutter'],
+                cons: ['Mostly replaced by modern switches today'],
+                svg: `<svg viewBox="0 0 140 70" class="w-full h-20"><rect x="12" y="28" width="32" height="22" rx="6" fill="#ccfbf1" stroke="#0d9488" stroke-width="2.5"/><rect x="96" y="28" width="32" height="22" rx="6" fill="#ccfbf1" stroke="#0d9488" stroke-width="2.5"/><path d="M44 39 Q70 12 96 39" fill="none" stroke="#0d9488" stroke-width="3.5"/><circle cx="70" cy="25" r="3.2" fill="#10b981" class="led-slow"/></svg>`
+            },
+            {
+                name: 'Gateway', nick: 'The Language Translator', badge: 'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300',
+                short: 'Connects two completely different systems that speak different rules.',
+                how: 'Imagine one office using a fax language and another using email. A gateway translates both sides smoothly so they can understand each other.',
+                when: 'At the edge of home routers or big company networks connecting to the outside world.',
+                pros: ['Lets totally different tech work together'],
+                cons: ['Takes extra brainpower to translate'],
+                svg: `<svg viewBox="0 0 140 70" class="w-full h-20"><rect x="16" y="18" width="36" height="34" rx="7" fill="#f3e8ff" stroke="#9333ea" stroke-width="2.5"/><rect x="88" y="18" width="36" height="34" rx="7" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2.5"/><path d="M55 30 h30 M78 24 l7 6 -7 6" stroke="#9333ea" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M85 42 h-30 M62 36 l-7 6 7 6" stroke="#4f46e5" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="70" cy="14" r="3" fill="#10b981" class="led-mid"/></svg>`
+            }
+        ];
+
+        const deviceGrid = document.getElementById('deviceGrid');
+        const deviceModal = document.getElementById('deviceModal');
+        const modalBox = document.getElementById('modalBox');
+
+        DEVICES.forEach(d => {
+            const btn = document.createElement('button');
+            btn.className = 'hover-lift text-left p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-blue-400 dark:hover:border-blue-500 flex flex-col focus:outline-none focus:ring-2 focus:ring-blue-500';
+            btn.innerHTML = `
+                <div class="flex items-center justify-between mb-3">
+                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${d.badge}">${d.nick}</span>
+                    <span class="text-xs font-medium text-slate-400">Details →</span>
+                </div>
+                <div class="py-3 mb-3 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-100 dark:border-slate-800/70">${d.svg}</div>
+                <h3 class="text-xl font-bold">${d.name}</h3>
+                <p class="text-sm text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">${d.short}</p>
+            `;
+            btn.addEventListener('click', () => {
+                modalBox.innerHTML = `
+                    <div class="p-6 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-4">
+                        <div>
+                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${d.badge}">${d.nick}</span>
+                            <h3 class="text-2xl font-extrabold mt-2">${d.name}</h3>
+                        </div>
+                        <button id="closeModal" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">✕</button>
+                    </div>
+                    <div class="p-6 overflow-y-auto space-y-4 text-sm">
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-100 dark:border-slate-800">${d.svg}</div>
+                        <div><h4 class="font-bold mb-1">How it works (simple version)</h4><p class="text-slate-600 dark:text-slate-300 leading-relaxed">${d.how}</p></div>
+                        <div><h4 class="font-bold mb-1">When do we use it?</h4><p class="text-slate-600 dark:text-slate-300 leading-relaxed">${d.when}</p></div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50">
+                                <h4 class="font-bold text-emerald-800 dark:text-emerald-300 mb-1">Good parts</h4>
+                                <ul class="list-disc list-inside text-emerald-900/80 dark:text-emerald-200/90 space-y-1">${d.pros.map(p => `<li>${p}</li>`).join('')}</ul>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-900/50">
+                                <h4 class="font-bold text-rose-800 dark:text-rose-300 mb-1">Watch out for</h4>
+                                <ul class="list-disc list-inside text-rose-900/80 dark:text-rose-200/90 space-y-1">${d.cons.map(c => `<li>${c}</li>`).join('')}</ul>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                deviceModal.classList.remove('hidden');
+                deviceModal.classList.add('flex');
+                document.getElementById('closeModal').addEventListener('click', () => {
+                    deviceModal.classList.add('hidden');
+                    deviceModal.classList.remove('flex');
+                });
+            });
+            deviceGrid.appendChild(btn);
+        });
+        deviceModal.addEventListener('click', e => {
+            if (e.target === deviceModal) { deviceModal.classList.add('hidden'); deviceModal.classList.remove('flex'); }
+        });
+
+        // --- 3. INTERACTIVE PACKET SIMULATOR ---
+        let simMode = 'hub';
+        let simBusy = false;
+        let switchMemory = {};
+        const SIM_NODES = {
+            A: { x: 110, y: 75,  desk: 'Desk A', home: 'Home 1', ip: '192.168.1.2' },
+            B: { x: 110, y: 245, desk: 'Desk B', home: 'Home 1', ip: '192.168.1.3' },
+            C: { x: 570, y: 75,  desk: 'Desk C', home: 'Home 2', ip: '10.0.0.2' },
+            D: { x: 570, y: 245, desk: 'Desk D', home: 'Home 2', ip: '10.0.0.3' }
+        };
+        const SIM_CENTER = { x: 340, y: 160 };
+
+        function updateSimTable() {
+            const title = document.getElementById('simPanelTitle');
+            const badge = document.getElementById('simPanelBadge');
+            const tbl = document.getElementById('simTable');
+            if (simMode === 'hub') {
+                title.textContent = 'Hub Memory';
+                badge.textContent = 'No memory';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300';
+                tbl.innerHTML = `<div class="text-slate-500">A Hub remembers nothing. Every message gets shouted to every single wire!</div>`;
+            } else if (simMode === 'switch') {
+                title.textContent = 'Switch Memory Table';
+                badge.textContent = 'Learns desks';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300';
+                const keys = Object.keys(switchMemory);
+                tbl.innerHTML = keys.length === 0
+                    ? `<div class="text-slate-500">Empty right now. Send a message from PC-A to start learning!</div>`
+                    : `<div class="font-bold border-b border-slate-200 dark:border-slate-700 pb-1 mb-1 flex justify-between"><span>Plug</span><span>Computer</span></div>` +
+                      keys.map(k => `<div class="flex justify-between text-blue-600 dark:text-blue-300 py-0.5"><span>Plug ${k}</span><span>PC-${k}</span></div>`).join('');
+            } else {
+                title.textContent = 'Router Road Map';
+                badge.textContent = 'Two Homes';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300';
+                tbl.innerHTML = `
+                    <div class="flex justify-between text-emerald-600 dark:text-emerald-300 py-0.5"><span>Home 1 (Left)</span><span>PC-A, PC-B</span></div>
+                    <div class="flex justify-between text-indigo-600 dark:text-indigo-300 py-0.5"><span>Home 2 (Right)</span><span>PC-C, PC-D</span></div>
+                `;
+            }
+        }
+
+        function drawSim() {
+            const color = simMode === 'hub' ? '#d97706' : simMode === 'switch' ? '#2563eb' : '#059669';
+            const bg = simMode === 'hub' ? '#fef3c7' : simMode === 'switch' ? '#dbeafe' : '#d1fae5';
+            const zones = simMode === 'router' ? `
+                <rect x="30" y="20" width="160" height="280" rx="18" fill="#10b981" fill-opacity="0.08" stroke="#10b981" stroke-dasharray="6 4"/>
+                <text x="110" y="38" text-anchor="middle" fill="#059669" font-size="11" font-weight="800">HOME 1</text>
+                <rect x="490" y="20" width="160" height="280" rx="18" fill="#6366f1" fill-opacity="0.08" stroke="#6366f1" stroke-dasharray="6 4"/>
+                <text x="570" y="38" text-anchor="middle" fill="#4f46e5" font-size="11" font-weight="800">HOME 2</text>` : '';
+
+            const cables = Object.entries(SIM_NODES).map(([k, n]) =>
+                `<line x1="${n.x}" y1="${n.y}" x2="${SIM_CENTER.x}" y2="${SIM_CENTER.y}" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>`
+            ).join('');
+
+            const pcs = Object.entries(SIM_NODES).map(([k, n]) => `
+                <g transform="translate(${n.x},${n.y})">
+                    <rect x="-42" y="-24" width="84" height="48" rx="12" fill="white" class="dark:fill-slate-800" stroke="${k === 'A' ? '#3b82f6' : '#cbd5e1'}" stroke-width="${k === 'A' ? 3 : 2}"/>
+                    <text y="-2" text-anchor="middle" fill="currentColor" font-size="13" font-weight="800" class="text-slate-900 dark:text-white">PC-${k}</text>
+                    <text y="14" text-anchor="middle" fill="#64748b" font-size="10">${simMode === 'router' ? n.ip : n.desk}</text>
+                    <g id="sim-mark-${k}" transform="translate(36,-22)"></g>
+                </g>`).join('');
+
+            document.getElementById('simSvg').innerHTML = `
+                ${zones}${cables}<g id="simPackets"></g>${pcs}
+                <g transform="translate(${SIM_CENTER.x},${SIM_CENTER.y})">
+                    <circle r="44" fill="${bg}" stroke="${color}" stroke-width="4"/>
+                    <text y="5" text-anchor="middle" fill="${color}" font-size="12" font-weight="800">${simMode.toUpperCase()}</text>
+                </g>
+            `;
+        }
+
+        function animateDot(parentId, x1, y1, x2, y2, color, ms = 680) {
+            return new Promise(res => {
+                const parent = document.getElementById(parentId);
+                const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                c.setAttribute('r', '8');
+                c.setAttribute('fill', color);
+                c.setAttribute('class', 'packet-glow');
+                parent.appendChild(c);
+                const t0 = performance.now();
+                function step(now) {
+                    const p = Math.min((now - t0) / ms, 1);
+                    const e = p < 0.5 ? 2*p*p : 1 - Math.pow(-2*p+2, 2)/2;
+                    c.setAttribute('cx', x1 + (x2 - x1) * e);
+                    c.setAttribute('cy', y1 + (y2 - y1) * e);
+                    if (p < 1) requestAnimationFrame(step); else { c.remove(); res(); }
+                }
+                requestAnimationFrame(step);
+            });
+        }
+
+        function markSim(k, ok) {
+            const g = document.getElementById(`sim-mark-${k}`);
+            if (!g) return;
+            g.innerHTML = ok
+                ? `<circle r="11" fill="#10b981"/><path d="M-4 0 L-1 3 L4 -3" stroke="white" stroke-width="2.2" fill="none" stroke-linecap="round"/>`
+                : `<circle r="11" fill="#ef4444"/><path d="M-3.5 -3.5 L3.5 3.5 M3.5 -3.5 L-3.5 3.5" stroke="white" stroke-width="2.2" stroke-linecap="round"/>`;
+        }
+
+        function setSimMode(m) {
+            if (simBusy) return;
+            simMode = m;
+            document.querySelectorAll('.sim-mode-btn').forEach(b => {
+                const act = b.dataset.mode === m;
+                b.className = `sim-mode-btn flex-1 lg:flex-none px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-all ${act ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-600 dark:text-slate-400'}`;
+            });
+            updateSimTable();
+            drawSim();
+        }
+        document.querySelectorAll('.sim-mode-btn').forEach(b => b.addEventListener('click', () => setSimMode(b.dataset.mode)));
+
+        document.querySelectorAll('.sim-send-btn').forEach(btn => btn.addEventListener('click', async () => {
+            if (simBusy) return;
+            simBusy = true;
+            document.querySelectorAll('.sim-send-btn').forEach(b => b.disabled = true);
+            drawSim();
+            const target = btn.dataset.target;
+            const story = document.getElementById('simStory');
+            const color = simMode === 'hub' ? '#f59e0b' : simMode === 'switch' ? '#3b82f6' : '#10b981';
+
+            story.innerHTML = `1. <strong>PC-A</strong> sends a message meant only for <strong>PC-${target}</strong>.`;
+            await animateDot('simPackets', SIM_NODES.A.x, SIM_NODES.A.y, SIM_CENTER.x, SIM_CENTER.y, color);
+
+            if (simMode === 'hub') {
+                story.innerHTML += `<br/>2. The <strong>Hub</strong> has no idea where PC-${target} sits, so it <strong>shouts it to EVERYONE</strong>!`;
+                await Promise.all(['B','C','D'].map(async k => {
+                    await animateDot('simPackets', SIM_CENTER.x, SIM_CENTER.y, SIM_NODES[k].x, SIM_NODES[k].y, '#f59e0b');
+                    markSim(k, k === target);
+                }));
+                story.innerHTML += `<br/>3. ✅ PC-${target} keeps it. ❌ The other computers ignore it.`;
+            } else if (simMode === 'switch') {
+                switchMemory['A'] = true;
+                updateSimTable();
+                if (switchMemory[target]) {
+                    story.innerHTML += `<br/>2. The <strong>Switch</strong> remembers where <strong>PC-${target}</strong> sits! It delivers privately—zero wasted shouting.`;
+                    await animateDot('simPackets', SIM_CENTER.x, SIM_CENTER.y, SIM_NODES[target].x, SIM_NODES[target].y, '#3b82f6');
+                    markSim(target, true);
+                } else {
+                    story.innerHTML += `<br/>2. First time meeting <strong>PC-${target}</strong>! The Switch checks every plug once to find it...`;
+                    await Promise.all(['B','C','D'].map(async k => {
+                        await animateDot('simPackets', SIM_CENTER.x, SIM_CENTER.y, SIM_NODES[k].x, SIM_NODES[k].y, '#60a5fa');
+                        markSim(k, k === target);
+                    }));
+                    switchMemory[target] = true;
+                    updateSimTable();
+                    story.innerHTML += `<br/>3. ✅ Learned! Now click <strong>PC-${target}</strong> again to watch the private shortcut!`;
+                }
+            } else {
+                const sameHome = SIM_NODES.A.home === SIM_NODES[target].home;
+                story.innerHTML += sameHome
+                    ? `<br/>2. Both PC-A and PC-${target} live inside <strong>Home 1</strong>. The Router sends it right back inside Home 1.`
+                    : `<br/>2. The Router sees PC-${target} lives in <strong>Home 2</strong>! It safely crosses the bridge between both homes.`;
+                await animateDot('simPackets', SIM_CENTER.x, SIM_CENTER.y, SIM_NODES[target].x, SIM_NODES[target].y, '#10b981');
+                markSim(target, true);
+            }
+            simBusy = false;
+            document.querySelectorAll('.sim-send-btn').forEach(b => b.disabled = false);
+        }));
+        setSimMode('hub');
+
+        // --- 4. HOW A WEBSITE LOADS (6-STEP JOURNEY) ---
+        const JOURNEY = [
+            { icon: '👆', title: '1. You Click a Link', text: 'You type a friendly website name (like google.com) into your browser and press Enter.' },
+            { icon: '📖', title: '2. Check the Phonebook', text: 'Your computer asks the Internet phonebook (DNS): "Hey, what number belongs to google.com?"' },
+            { icon: '🚪', title: '3. Knock on the Door', text: 'Using that number, your computer knocks on the website\'s door and says, "Hello, are you open?"' },
+            { icon: '🙋', title: '4. Ask for the Page', text: 'Once the door opens, your browser politely asks: "Please send me the home page!"' },
+            { icon: '📦', title: '5. Pack It in Pieces', text: 'The website computer chops the page (pictures, words, colors) into tiny labeled parcels and sends them back.' },
+            { icon: '🖥️', title: '6. Page Appears!', text: 'Your phone puts all the tiny pieces back together like a puzzle—and boom, the website shows up on your screen!' }
+        ];
+        let jStep = 0;
+        let jTimer = null;
+
+        function renderJourney() {
+            document.getElementById('journeyTrack').innerHTML = JOURNEY.map((s, i) => `
+                <button data-step="${i}" class="j-btn p-3 rounded-2xl border text-center transition-all ${i === jStep ? 'bg-blue-600 text-white border-blue-600 shadow-md scale-[1.03]' : 'bg-slate-50 dark:bg-slate-850 border-slate-200 dark:border-slate-800 hover:border-blue-400'}">
+                    <div class="text-2xl mb-1">${s.icon}</div>
+                    <div class="text-xs font-bold leading-tight">${s.title}</div>
+                </button>`).join('');
+            const cur = JOURNEY[jStep];
+            document.getElementById('journeyStory').innerHTML = `
+                <div class="w-16 h-16 shrink-0 rounded-2xl bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center text-3xl">${cur.icon}</div>
+                <div class="text-center sm:text-left">
+                    <h3 class="text-xl font-extrabold">${cur.title}</h3>
+                    <p class="text-slate-600 dark:text-slate-300 mt-1 text-base leading-relaxed">${cur.text}</p>
+                </div>`;
+            document.querySelectorAll('.j-btn').forEach(b => b.addEventListener('click', () => { jStep = Number(b.dataset.step); renderJourney(); }));
+        }
+        document.getElementById('journeyPrev').addEventListener('click', () => { jStep = (jStep - 1 + JOURNEY.length) % JOURNEY.length; renderJourney(); });
+        document.getElementById('journeyNext').addEventListener('click', () => { jStep = (jStep + 1) % JOURNEY.length; renderJourney(); });
+        document.getElementById('journeyAuto').addEventListener('click', () => {
+            if (jTimer) {
+                clearInterval(jTimer); jTimer = null;
+                document.getElementById('autoPlayIcon').textContent = '▶';
+                document.getElementById('autoPlayText').textContent = 'Auto-Play';
+            } else {
+                document.getElementById('autoPlayIcon').textContent = '⏸';
+                document.getElementById('autoPlayText').textContent = 'Pause';
+                jTimer = setInterval(() => { jStep = (jStep + 1) % JOURNEY.length; renderJourney(); }, 2200);
+            }
+        });
+        renderJourney();
+
+        // --- 5. NETWORK SIZES ---
+        const SIZES = [
+            { code: 'PAN', name: 'Personal Area', range: 'A few meters', example: 'Phone + wireless headphones + smartwatch on your body.', color: 'text-indigo-600 dark:text-indigo-400', svg: `<svg viewBox="0 0 120 70" class="w-full h-16"><circle cx="60" cy="35" r="24" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2" stroke-dasharray="4 3"/><rect x="48" y="20" width="24" height="30" rx="5" fill="#4f46e5"/><circle cx="30" cy="35" r="7" fill="#6366f1"/><circle cx="90" cy="35" r="7" fill="#6366f1"/></svg>` },
+            { code: 'LAN', name: 'Local Area', range: 'One home or office', example: 'All laptops, TVs, and printers sharing your home Wi-Fi.', color: 'text-blue-600 dark:text-blue-400', svg: `<svg viewBox="0 0 120 70" class="w-full h-16"><path d="M25 38 L60 12 L95 38 V60 H25 Z" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/><circle cx="60" cy="40" r="6" fill="#2563eb"/><circle cx="42" cy="48" r="4" fill="#3b82f6"/><circle cx="78" cy="48" r="4" fill="#3b82f6"/></svg>` },
+            { code: 'MAN', name: 'City Area', range: 'A whole town or campus', example: 'Connecting every building in a big university or city.', color: 'text-emerald-600 dark:text-emerald-400', svg: `<svg viewBox="0 0 120 70" class="w-full h-16"><rect x="18" y="28" width="22" height="32" rx="3" fill="#d1fae5" stroke="#059669" stroke-width="2"/><rect x="49" y="14" width="22" height="46" rx="3" fill="#a7f3d0" stroke="#059669" stroke-width="2"/><rect x="80" y="34" width="22" height="26" rx="3" fill="#d1fae5" stroke="#059669" stroke-width="2"/><path d="M29 28 Q60 6 91 34" fill="none" stroke="#059669" stroke-width="2.5" class="flow-line"/></svg>` },
+            { code: 'WAN', name: 'Wide Area', range: 'The entire world', example: 'The Internet itself—linking cities and countries together!', color: 'text-amber-600 dark:text-amber-400', svg: `<svg viewBox="0 0 120 70" class="w-full h-16"><circle cx="60" cy="35" r="24" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/><ellipse cx="60" cy="35" rx="10" ry="24" fill="none" stroke="#d97706" stroke-width="1.8"/><line x1="36" y1="35" x2="84" y2="35" stroke="#d97706" stroke-width="1.8"/></svg>` }
+        ];
+        document.getElementById('sizesGrid').innerHTML = SIZES.map(s => `
+            <div class="hover-lift rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-850 p-5 text-center">
+                <div class="mb-3">${s.svg}</div>
+                <span class="text-xs font-extrabold tracking-widest uppercase ${s.color}">${s.code}</span>
+                <h3 class="text-lg font-bold mt-1">${s.name}</h3>
+                <div class="text-xs font-semibold text-slate-400 mb-2">${s.range}</div>
+                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${s.example}</p>
+            </div>`).join('');
+
+        // --- 6. TOPOLOGIES (BREAK-A-CABLE DEMO) ---
+        let topo = 'star';
+        let cableBroken = false;
+        const TOPO_INFO = {
+            star: { title: 'Star Layout', ok: 'All computers plug into one center box (a Switch).', broken: 'If one wire breaks, ONLY that one computer disconnects. Everyone else keeps working happily!' },
+            bus:  { title: 'Bus Layout', ok: 'Every computer shares one single main cable running down the middle.', broken: 'OH NO! Because everyone shares one wire, a break in the middle splits the whole line and stops it!' },
+            ring: { title: 'Ring Layout', ok: 'Every computer is linked in a neat circle, passing messages one by one.', broken: 'UH OH! One broken link in a simple circle stops the message from traveling all the way around!' },
+            mesh: { title: 'Mesh Layout', ok: 'Everyone has backup wires to almost everyone else—super strong!', broken: 'NO PROBLEM! Messages simply take another backup road around the broken wire. Everything keeps running!' }
+        };
+
+        function drawTopo() {
+            const svg = document.getElementById('topoSvg');
+            const red = '#ef4444', blue = '#3b82f6';
+            let inner = '';
+            if (topo === 'star') {
+                inner = `
+                    <line x1="240" y1="130" x2="110" y2="55" stroke="${cableBroken ? red : blue}" stroke-width="3.5" ${cableBroken ? 'stroke-dasharray="6 6"' : 'class="flow-line"'}/>
+                    <line x1="240" y1="130" x2="370" y2="55" stroke="${blue}" stroke-width="3.5" class="flow-line"/>
+                    <line x1="240" y1="130" x2="110" y2="205" stroke="${blue}" stroke-width="3.5" class="flow-line"/>
+                    <line x1="240" y1="130" x2="370" y2="205" stroke="${blue}" stroke-width="3.5" class="flow-line"/>
+                    ${cableBroken ? '<text x="175" y="88" font-size="22" text-anchor="middle">✂️</text>' : ''}
+                    <circle cx="240" cy="130" r="24" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/><text x="240" y="134" text-anchor="middle" font-size="10" font-weight="800" fill="#1d4ed8">SWITCH</text>
+                    <circle cx="110" cy="55" r="18" fill="${cableBroken ? '#fee2e2' : '#eff6ff'}" stroke="${cableBroken ? red : blue}" stroke-width="2.5"/>
+                    <circle cx="370" cy="55" r="18" fill="#eff6ff" stroke="${blue}" stroke-width="2.5"/>
+                    <circle cx="110" cy="205" r="18" fill="#eff6ff" stroke="${blue}" stroke-width="2.5"/>
+                    <circle cx="370" cy="205" r="18" fill="#eff6ff" stroke="${blue}" stroke-width="2.5"/>`;
+            } else if (topo === 'bus') {
+                inner = `
+                    <line x1="50" y1="130" x2="${cableBroken ? 225 : 430}" y2="130" stroke="${cableBroken ? red : blue}" stroke-width="6" stroke-linecap="round"/>
+                    ${cableBroken ? '<line x1="255" y1="130" x2="430" y2="130" stroke="#ef4444" stroke-width="6" stroke-dasharray="6 6"/><text x="240" y="138" font-size="24" text-anchor="middle">✂️</text>' : ''}
+                    <line x1="100" y1="130" x2="100" y2="75" stroke="#64748b" stroke-width="3"/><circle cx="100" cy="60" r="18" fill="${cableBroken ? '#fee2e2' : '#eff6ff'}" stroke="${cableBroken ? red : blue}" stroke-width="2.5"/>
+                    <line x1="200" y1="130" x2="200" y2="185" stroke="#64748b" stroke-width="3"/><circle cx="200" cy="200" r="18" fill="${cableBroken ? '#fee2e2' : '#eff6ff'}" stroke="${cableBroken ? red : blue}" stroke-width="2.5"/>
+                    <line x1="300" y1="130" x2="300" y2="75" stroke="#64748b" stroke-width="3"/><circle cx="300" cy="60" r="18" fill="${cableBroken ? '#fee2e2' : '#eff6ff'}" stroke="${cableBroken ? red : blue}" stroke-width="2.5"/>
+                    <line x1="380" y1="130" x2="380" y2="185" stroke="#64748b" stroke-width="3"/><circle cx="380" cy="200" r="18" fill="${cableBroken ? '#fee2e2' : '#eff6ff'}" stroke="${cableBroken ? red : blue}" stroke-width="2.5"/>`;
+            } else if (topo === 'ring') {
+                inner = `
+                    <circle cx="240" cy="130" r="82" fill="none" stroke="${cableBroken ? red : blue}" stroke-width="4" ${cableBroken ? 'stroke-dasharray="8 8"' : 'class="flow-line"'}/>
+                    ${cableBroken ? '<text x="322" y="136" font-size="24" text-anchor="middle">✂️</text>' : ''}
+                    <circle cx="240" cy="48" r="18" fill="${cableBroken ? '#fee2e2' : '#eff6ff'}" stroke="${cableBroken ? red : blue}" stroke-width="2.5"/>
+                    <circle cx="240" cy="212" r="18" fill="${cableBroken ? '#fee2e2' : '#eff6ff'}" stroke="${cableBroken ? red : blue}" stroke-width="2.5"/>
+                    <circle cx="158" cy="130" r="18" fill="${cableBroken ? '#fee2e2' : '#eff6ff'}" stroke="${cableBroken ? red : blue}" stroke-width="2.5"/>
+                    <circle cx="322" cy="80" r="18" fill="${cableBroken ? '#fee2e2' : '#eff6ff'}" stroke="${cableBroken ? red : blue}" stroke-width="2.5"/>`;
+            } else {
+                const pts = [[130,60],[350,60],[130,200],[350,200]];
+                let lines = '';
+                for (let i=0;i<pts.length;i++) for (let j=i+1;j<pts.length;j++) {
+                    const isCut = cableBroken && i===0 && j===1;
+                    lines += `<line x1="${pts[i][0]}" y1="${pts[i][1]}" x2="${pts[j][0]}" y2="${pts[j][1]}" stroke="${isCut ? red : '#10b981'}" stroke-width="3" ${isCut ? 'stroke-dasharray="6 6"' : 'class="flow-line"'}/>`;
+                }
+                inner = lines + (cableBroken ? '<text x="240" y="66" font-size="22" text-anchor="middle">✂️</text>' : '') +
+                    pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="18" fill="#d1fae5" stroke="#059669" stroke-width="2.5"/>`).join('');
+            }
+            svg.innerHTML = inner;
+
+            const info = TOPO_INFO[topo];
+            document.getElementById('topoInfo').innerHTML = `
+                <span class="inline-block w-fit px-3 py-1 rounded-full text-xs font-bold mb-3 ${cableBroken ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300'}">
+                    ${cableBroken ? 'Cable Broken!' : 'All Cables Healthy'}
+                </span>
+                <h3 class="text-2xl font-extrabold">${info.title}</h3>
+                <p class="mt-3 text-slate-600 dark:text-slate-300 leading-relaxed">${cableBroken ? info.broken : info.ok}</p>`;
+
+            document.querySelectorAll('.topo-btn').forEach(b => {
+                const act = b.dataset.topo === topo;
+                b.className = `topo-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-all ${act ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-600 dark:text-slate-400'}`;
+            });
+            document.getElementById('breakCableBtn').innerHTML = cableBroken ? '🔧 Fix the Cable' : '✂️ Simulate Broken Cable';
+        }
+        document.querySelectorAll('.topo-btn').forEach(b => b.addEventListener('click', () => { topo = b.dataset.topo; cableBroken = false; drawTopo(); }));
+        document.getElementById('breakCableBtn').addEventListener('click', () => { cableBroken = !cableBroken; drawTopo(); });
+        drawTopo();
+
+        // --- 7. MINI DNS PHONEBOOK ---
+        document.querySelectorAll('.dns-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.getElementById('dnsName').textContent = btn.dataset.domain;
+                document.getElementById('dnsIp').textContent = '...';
+                document.getElementById('dnsStatus').textContent = 'Flipping through the phonebook...';
+                setTimeout(() => {
+                    document.getElementById('dnsIp').textContent = btn.dataset.ip;
+                    document.getElementById('dnsStatus').textContent = 'Found it! Now connecting...';
+                }, 450);
+            });
+        });
+
+        // --- 8. TCP VS UDP RACE ---
+        let racing = false;
+        document.getElementById('startRaceBtn').addEventListener('click', async () => {
+            if (racing) return;
+            racing = true;
+            const btn = document.getElementById('startRaceBtn');
+            btn.disabled = true;
+            document.getElementById('tcpBadge').textContent = 'Sending...';
+            document.getElementById('udpBadge').textContent = 'Sending...';
+            document.getElementById('raceStory').textContent = 'Both start sending pieces 1, 2, and 3—watch what happens when piece #2 gets dropped!';
+
+            const udpRun = (async () => {
+                await animateDot('udpPackets', 30, 32, 570, 32, '#10b981', 550);
+                await animateDot('udpPackets', 30, 32, 300, 32, '#ef4444', 350); // Lost!
+                await animateDot('udpPackets', 30, 32, 570, 32, '#10b981', 550);
+                document.getElementById('udpBadge').textContent = 'Finished first! (Missed #2)';
+            })();
+
+            const tcpRun = (async () => {
+                await animateDot('tcpPackets', 30, 32, 570, 32, '#2563eb', 750);
+                await animateDot('tcpPackets', 30, 32, 300, 32, '#ef4444', 450); // Lost!
+                document.getElementById('tcpBadge').textContent = 'Re-sending lost #2...';
+                await animateDot('tcpPackets', 30, 32, 570, 32, '#2563eb', 750); // Resent!
+                await animateDot('tcpPackets', 30, 32, 570, 32, '#2563eb', 750);
+                document.getElementById('tcpBadge').textContent = 'Finished! (All 3 safe ✅)';
+            })();
+
+            await Promise.all([udpRun, tcpRun]);
+            document.getElementById('raceStory').innerHTML = '<strong>See the difference?</strong> UDP finished super fast even though piece #2 vanished. TCP took a moment longer, caught the mistake, and re-sent piece #2 so nothing was missing!';
+            btn.disabled = false;
+            racing = false;
+        });
+
+        // --- 10. 7 LAYERS (SIMPLE "SENDING A LETTER") ---
+        const LAYERS = [
+            { n: 7, name: 'The App You Use', color: 'bg-purple-600', desc: 'This is the screen you actually touch—your browser, chat app, or game.', ex: 'Writing your message inside WhatsApp or opening YouTube.' },
+            { n: 6, name: 'Translate & Lock', color: 'bg-violet-600', desc: 'Turns pictures and words into a shared format and locks secrets so spies can\'t read them.', ex: 'Putting your letter in a secret locked envelope.' },
+            { n: 5, name: 'Start the Chat', color: 'bg-indigo-600', desc: 'Opens a polite conversation between two apps and closes it neatly when finished.', ex: 'Saying "Hey, are you free to talk?" and "Bye!"' },
+            { n: 4, name: 'Split the Letter', color: 'bg-blue-600', desc: 'Chops big files into numbered pieces so they travel smoothly and fit back in order.', ex: 'Numbering pages "1 of 3", "2 of 3", "3 of 3".' },
+            { n: 3, name: 'Write the Address', color: 'bg-emerald-600', desc: 'Adds the street address (IP) so routers know which city and home to send it to.', ex: 'Writing the zip code and home address on the front.' },
+            { n: 2, name: 'Hand Off Nearby', color: 'bg-cyan-600', desc: 'Moves the package safely from one device to the next neighbor inside the same building.', ex: 'A mail sorter handing the box to the right truck.' },
+            { n: 1, name: 'The Wires & Waves', color: 'bg-amber-500', desc: 'The actual physical road—copper wires, fiber light, or invisible Wi-Fi waves.', ex: 'The road, plane, or train carrying the mail.' }
+        ];
+        let curLayer = 3;
+        function renderLayers() {
+            document.getElementById('osiStack').innerHTML = LAYERS.map(l => `
+                <button data-l="${l.n}" class="layer-btn w-full flex items-center gap-3.5 px-5 py-3.5 rounded-xl border text-left transition-all ${l.n === curLayer ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white shadow-md' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-blue-400'}">
+                    <span class="w-8 h-8 rounded-lg ${l.color} text-white font-bold text-sm flex items-center justify-center shrink-0">${l.n}</span>
+                    <span class="font-bold">Step ${l.n}: ${l.name}</span>
+                </button>`).join('');
+            const c = LAYERS.find(l => l.n === curLayer);
+            document.getElementById('osiDetail').innerHTML = `
+                <span class="inline-block px-3 py-1 rounded-full ${c.color} text-white text-xs font-bold mb-3">Layer ${c.n} of 7</span>
+                <h3 class="text-2xl font-extrabold">${c.name}</h3>
+                <p class="mt-3 text-slate-600 dark:text-slate-300 leading-relaxed">${c.desc}</p>
+                <div class="mt-5 p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 text-sm">
+                    <span class="font-bold text-slate-900 dark:text-white">Everyday example:</span> ${c.ex}
+                </div>`;
+            document.querySelectorAll('.layer-btn').forEach(b => b.addEventListener('click', () => { curLayer = Number(b.dataset.l); renderLayers(); }));
+        }
+        renderLayers();
+
+        // --- 11. SIMPLE CHECK-UP TOOLS ---
+        const TOOLS = {
+            ping: { out: `> ping google.com\n\nReply from 142.250.190.78: time=14ms\nReply from 142.250.190.78: time=15ms\nReply from 142.250.190.78: time=13ms\n\nSent = 3, Received = 3 (0% lost!)`, ex: '<strong>"Are you awake?"</strong> — Sends tiny hello taps to a website and measures how many milliseconds it takes to say "Hi back!"' },
+            tracert: { out: `> tracert google.com\n\n1. Home Router       (2ms)\n2. Local Neighborhood (8ms)\n3. City Center       (11ms)\n4. google.com        (14ms)`, ex: '<strong>"What roads did my message take?"</strong> — Lists every stop your message passed through on its road trip across the Internet.' },
+            ipconfig: { out: `> ipconfig\n\nWi-Fi Address (Private):  192.168.1.5\nHome Router Doorway:      192.168.1.1`, ex: '<strong>"What is my address?"</strong> — Shows your computer\'s flat number inside your home network and where your router lives.' },
+            nslookup: { out: `> nslookup wikipedia.org\n\nName:    wikipedia.org\nNumber:  208.80.154.224`, ex: '<strong>"Look up this website\'s number"</strong> — Asks the Internet phonebook to turn a friendly name into the computer\'s number.' }
+        };
+        document.querySelectorAll('.tool-btn').forEach(b => b.addEventListener('click', () => {
+            const t = TOOLS[b.dataset.cmd];
+            document.getElementById('termOutput').textContent = t.out;
+            document.getElementById('termExplain').innerHTML = `<strong>In plain English:</strong> ${t.ex}`;
+        }));
+
+        // --- 12. 8-QUESTION FRIENDLY QUIZ ---
+        const QUIZ = [
+            { q: 'Which device acts like a megaphone and shouts every message to everyone?', opts: ['Switch', 'Hub', 'Router', 'Modem'], a: 1, exp: 'A Hub has no memory, so it blindly repeats messages to every wire.' },
+            { q: 'Which device is like a smart mail sorter that sends messages only to the right desk?', opts: ['Switch', 'Hub', 'Repeater', 'Cable'], a: 0, exp: 'A Switch remembers which computer sits on which plug!' },
+            { q: 'What does a Router connect together?', opts: ['Headphones to a phone', 'Two separate networks (like your home to the Internet)', 'Two ends of a USB cable', 'A keyboard to a mouse'], a: 1, exp: 'Routers are traffic guards connecting different networks.' },
+            { q: 'What is the Internet Phonebook (DNS) used for?', opts: ['Blocking viruses', 'Making Wi-Fi stronger', 'Turning friendly names like google.com into numbers', 'Charging your phone'], a: 2, exp: 'DNS turns names humans love into numbers computers use.' },
+            { q: 'Which delivery style checks that every single piece arrives safely?', opts: ['UDP (Live Shout)', 'TCP (Registered Parcel)', 'Wi-Fi', 'Bluetooth'], a: 1, exp: 'TCP checks for missing pieces and re-sends them so websites load completely.' },
+            { q: 'Which cable shoots glowing pulses of light down a glass tube?', opts: ['Copper Ethernet', 'Fiber Optic', 'Audio Wire', 'Power Cord'], a: 1, exp: 'Fiber Optic cables bounce light inside glass for super-fast speeds.' },
+            { q: 'In which network layout does everything keep working even if one cable is cut?', opts: ['Bus', 'Simple Ring', 'Mesh', 'Single Wire'], a: 2, exp: 'Mesh layouts have backup roads around any broken wire!' },
+            { q: 'Which quick tool asks a website "Are you awake?"', opts: ['ipconfig', 'nslookup', 'ping', 'Paint'], a: 2, exp: 'Ping sends a quick hello and checks if the website replies back.' }
+        ];
+        let qi = 0, qs = 0, qa = false;
+        function renderQuiz() {
+            document.getElementById('quizScore').textContent = `Score: ${qs} / ${QUIZ.length}`;
+            document.getElementById('quizBar').style.width = `${(Math.min(qi + 1, QUIZ.length) / QUIZ.length) * 100}%`;
+            if (qi >= QUIZ.length) {
+                document.getElementById('quizProgress').textContent = 'All Done!';
+                document.getElementById('quizBody').innerHTML = `
+                    <div class="text-center py-6">
+                        <div class="text-5xl mb-3">${qs >= 6 ? '🎉' : '👏'}</div>
+                        <h3 class="text-2xl font-extrabold">You got ${qs} out of ${QUIZ.length}!</h3>
+                        <p class="text-slate-600 dark:text-slate-400 mt-2">Computer networks aren't scary at all when you can see them!</p>
+                        <button id="retryQuiz" class="mt-6 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold">Play Again</button>
+                    </div>`;
+                document.getElementById('retryQuiz').addEventListener('click', () => { qi = 0; qs = 0; qa = false; renderQuiz(); });
+                return;
+            }
+            const item = QUIZ[qi];
+            document.getElementById('quizProgress').textContent = `Question ${qi + 1} of ${QUIZ.length}`;
+            document.getElementById('quizBody').innerHTML = `
+                <h3 class="text-lg sm:text-xl font-bold mb-4">${item.q}</h3>
+                <div class="space-y-2.5">${item.opts.map((o, i) => `<button data-i="${i}" class="q-opt w-full text-left px-4 py-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-850 hover:border-blue-400 font-medium transition-all">${o}</button>`).join('')}</div>
+                <div id="qFb" class="hidden mt-4 p-4 rounded-xl text-sm"></div>
+                <div class="mt-5 flex justify-end"><button id="qNext" class="hidden px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">${qi === QUIZ.length - 1 ? 'See Score' : 'Next Question →'}</button></div>`;
+            document.querySelectorAll('.q-opt').forEach(b => b.addEventListener('click', () => {
+                if (qa) return; qa = true;
+                const pick = Number(b.dataset.i), ok = pick === item.a;
+                if (ok) qs++;
+                document.querySelectorAll('.q-opt').forEach((ob, idx) => {
+                    ob.disabled = true;
+                    if (idx === item.a) ob.className = 'q-opt w-full text-left px-4 py-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 font-semibold';
+                    else if (idx === pick && !ok) ob.className = 'q-opt w-full text-left px-4 py-3.5 rounded-xl border-2 border-rose-500 bg-rose-50 dark:bg-rose-950/40 font-semibold';
+                });
+                const fb = document.getElementById('qFb');
+                fb.className = `mt-4 p-4 rounded-xl text-sm ${ok ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200' : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200'}`;
+                fb.innerHTML = `<strong>${ok ? 'Nice job!' : 'Good try!'}</strong> ${item.exp}`;
+                fb.classList.remove('hidden');
+                document.getElementById('quizScore').textContent = `Score: ${qs} / ${QUIZ.length}`;
+                document.getElementById('qNext').classList.remove('hidden');
+                document.getElementById('qNext').addEventListener('click', () => { qi++; qa = false; renderQuiz(); });
+            }));
+        }
+        renderQuiz();
+    </script>
+</body>
+</html>
